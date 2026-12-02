@@ -15,7 +15,7 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 RUN apk update \
   && apk add --no-cache bash patch gettext perl nodejs npm git unzip curl icu-dev \
   && docker-php-ext-configure intl \
-  && docker-php-ext-install intl
+  && docker-php-ext-install -j$(nproc) intl
 
 RUN echo "memory_limit = 512M" >> /usr/local/etc/php/conf.d/docker-php-memory.ini
 
@@ -53,15 +53,15 @@ RUN apt-get update \
     acl \
     default-mysql-client \
     iputils-ping \
-  && docker-php-ext-install bz2 exif mysqli bcmath soap \
+  && docker-php-ext-install -j$(nproc) bz2 exif mysqli bcmath soap \
   && docker-php-ext-configure gd --with-freetype --with-jpeg \
-  && docker-php-ext-install gd \
+  && docker-php-ext-install -j$(nproc) gd \
   && docker-php-ext-configure intl \
-  && docker-php-ext-install intl \
+  && docker-php-ext-install -j$(nproc) intl \
   && docker-php-ext-configure ldap --with-libdir=lib/x86_64-linux-gnu/ \
-  && docker-php-ext-install ldap \
+  && docker-php-ext-install -j$(nproc) ldap \
   && docker-php-ext-configure zip \
-  && docker-php-ext-install zip \
+  && docker-php-ext-install -j$(nproc) zip \
   && pecl install redis \
   && docker-php-ext-enable redis \
   && a2enmod rewrite \
