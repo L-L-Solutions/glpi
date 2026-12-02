@@ -1,0 +1,245 @@
+{#
+ # ---------------------------------------------------------------------
+ #
+ # GLPI - Gestionnaire Libre de Parc Informatique
+ #
+ # http://glpi-project.org
+ #
+ # @copyright 2015-2026 Teclib' and contributors.
+ # @licence   https://www.gnu.org/licenses/gpl-3.0.html
+ #
+ # ---------------------------------------------------------------------
+ #}
+
+{% set theme = current_theme() %}
+{% if css_files is not defined %}
+   {% set css_files = [
+       {'path': 'lib/base.css'},
+       {'path': 'lib/tabler.css'},
+       {'path': 'css/glpi.scss'},
+       {'path': 'css/core_palettes.scss'}
+   ] %}
+
+   {% for theme_path in get_custom_themes_paths() %}
+      {% set css_files = css_files|merge([{'path': theme_path}]) %}
+   {% endfor %}
+{% endif %}
+{% if js_files is not defined %}
+   {% set js_files = [
+       {'path': 'lib/base.js'},
+       {'path': 'js/common.js'},
+       {'path': 'lib/fuzzy.js'}
+   ] %}
+{% endif %}
+{% if js_modules is not defined %}
+   {% set js_modules = [] %}
+{% endif %}
+{% if custom_header_tags is not defined %}
+   {% set custom_header_tags = [] %}
+{% endif %}
+
+{% set js_files = js_files|merge(get_plugins_js_scripts_files(true)) %}
+{% set js_modules = js_modules|merge(get_plugins_js_modules_files(true)) %}
+
+{% set is_anonymous_page = true %}
+
+{{ include('layout/parts/head.html.twig') }}
+<body class="welcome-anonymous ll-login-page">
+   <style>
+      .ll-login-page {
+         min-height: 100vh;
+         background:
+            radial-gradient(circle at 18% 14%, rgba(0, 174, 239, .16), transparent 28rem),
+            linear-gradient(135deg, #f6f9fc 0%, #eaf1f8 100%);
+      }
+
+      .ll-login-page .page-anonymous {
+         min-height: 100vh;
+      }
+
+      .ll-login-page .container-tight {
+         max-width: 62rem !important;
+      }
+
+      .ll-login-page .glpi-logo {
+         display: none;
+      }
+
+      .ll-login-page .main-content-card {
+         display: grid;
+         grid-template-columns: minmax(18rem, .95fr) minmax(22rem, 1.05fr);
+         overflow: hidden;
+         border: 1px solid rgba(10, 38, 71, .08);
+         border-radius: 18px;
+         box-shadow: 0 24px 60px rgba(10, 38, 71, .14);
+      }
+
+      .ll-login-page .ll-login-brand {
+         display: flex;
+         min-height: 34rem;
+         flex-direction: column;
+         justify-content: space-between;
+         padding: 3rem;
+         color: #ffffff;
+         background:
+            linear-gradient(160deg, rgba(0, 174, 239, .22), transparent 38%),
+            linear-gradient(145deg, #061827 0%, #0a2647 100%);
+      }
+
+      .ll-login-page .ll-brand-logo {
+         width: min(19rem, 100%);
+         height: auto;
+      }
+
+      .ll-login-page .ll-brand-kicker {
+         display: inline-flex;
+         width: fit-content;
+         margin-bottom: 1rem;
+         padding: .35rem .75rem;
+         border: 1px solid rgba(255, 255, 255, .26);
+         border-radius: 999px;
+         color: #bfeeff;
+         font-size: .78rem;
+         font-weight: 700;
+         letter-spacing: 0;
+         text-transform: uppercase;
+      }
+
+      .ll-login-page .ll-brand-title {
+         max-width: 19rem;
+         margin: 0;
+         color: #ffffff;
+         font-size: 2rem;
+         line-height: 1.1;
+      }
+
+      .ll-login-page .ll-brand-text {
+         max-width: 21rem;
+         margin: 1rem 0 0;
+         color: rgba(255, 255, 255, .76);
+         font-size: .98rem;
+         line-height: 1.6;
+      }
+
+      .ll-login-page .ll-login-form {
+         display: flex;
+         flex-direction: column;
+         justify-content: center;
+         padding: 3rem 3.25rem;
+         background: rgba(255, 255, 255, .98);
+      }
+
+      .ll-login-page .ll-login-form .card-header {
+         border-bottom: 0;
+         padding: 0;
+      }
+
+      .ll-login-page .ll-login-form .card-body {
+         padding: 0;
+      }
+
+      .ll-login-page .ll-login-form h2 {
+         color: #0a2647;
+         font-size: 1.45rem;
+         font-weight: 750;
+      }
+
+      .ll-login-page .ll-login-form .form-control,
+      .ll-login-page .ll-login-form .form-select {
+         border-color: #d7e0ea;
+         border-radius: 10px;
+         min-height: 2.75rem;
+      }
+
+      .ll-login-page .ll-login-form .btn-primary {
+         min-height: 2.75rem;
+         border: 0;
+         border-radius: 10px;
+         background: #00aeef;
+         color: #061827;
+         font-weight: 800;
+      }
+
+      .ll-login-page .ll-login-form .btn-primary:hover,
+      .ll-login-page .ll-login-form .btn-primary:focus {
+         background: #0099d5;
+         color: #ffffff;
+      }
+
+      .ll-login-page .text-muted a {
+         color: #244f86;
+      }
+
+      @media (max-width: 767.98px) {
+         .ll-login-page .flex-fill {
+            justify-content: flex-start !important;
+            margin-top: 0 !important;
+         }
+
+         .ll-login-page .container-tight {
+            padding-top: 1rem !important;
+            padding-bottom: 1rem !important;
+         }
+
+         .ll-login-page .main-content-card {
+            grid-template-columns: 1fr;
+            border-radius: 14px;
+         }
+
+         .ll-login-page .ll-login-brand {
+            min-height: auto;
+            gap: 2rem;
+            padding: 2rem;
+         }
+
+         .ll-login-page .ll-brand-logo {
+            width: min(16rem, 100%);
+         }
+
+         .ll-login-page .ll-brand-title {
+            font-size: 1.7rem;
+         }
+
+         .ll-login-page .ll-login-form {
+            padding: 2rem;
+         }
+      }
+   </style>
+   <div class="page-anonymous">
+      <div class="flex-fill d-flex flex-column justify-content-center py-4 mt-4">
+         {% set style = null %}
+         {% if card_md_width is defined %}
+            {% set style = 'max-width: 40rem' %}
+         {% endif %}
+         {% if card_bg_width is defined %}
+            {% set style = 'max-width: 60rem' %}
+         {% endif %}
+
+         <div class="container-tight py-6" {% if style is not null %}style="{{ style }}"{% endif %}>
+            <div class="card card-md main-content-card">
+               <div class="ll-login-brand">
+                  <img src="{{ path('/pics/ll-solutions-login.png') }}" class="ll-brand-logo" alt="L&L Solutions">
+                  <div>
+                     <div class="ll-brand-kicker">Central de suporte</div>
+                     <h1 class="ll-brand-title">Atendimento tecnico L&L Solutions</h1>
+                     <p class="ll-brand-text">Abra, acompanhe e gerencie suas solicitacoes com mais clareza e agilidade.</p>
+                  </div>
+               </div>
+               <div class="ll-login-form">
+                  <div class="card-header">{% block header_block %}{% endblock %}</div>
+                  <div class="card-body">
+                     {% block content_block %}{% endblock %}
+                  </div>
+               </div>
+            </div>
+
+            <div class="text-center text-muted mt-3">
+               {% block footer_block %}{% endblock %}
+            </div>
+         </div>
+      </div>
+   </div>
+
+   {% block javascript_block %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,97 @@
+{#
+================================================================================
+PADRAO DE DOCUMENTACAO LL SOLUTIONS
+O que foi feito: Adicao de meta tags Open Graph (og:title, og:description, og:image)
+  e tratamento do <title> para paginas de acesso negado/redirect de chamados no HML.
+Por que foi feito: Evitar que links de chamados compartilhados no WhatsApp exibam
+  "Acesso negado" sem imagem, passando a exibir a logo da L&L Solutions e o numero
+  do chamado de forma segura (sem expor assunto ou dados confidenciais).
+Quando foi feito: 27/11/2026
+================================================================================
+#}
+{% set ll_brand = 'L&L Solutions | Suporte HML' %}
+{% set ll_og_image = 'https://suporte-hml.llsolutions.com.br/pics/ll-solutions-og.png?v=20261127' %}
+{% set ll_ticket_id = '' %}
+{% if _get is defined and _get.redirect is defined and not (_get.redirect is iterable) %}
+   {% set ll_redir = _get.redirect|default('') %}
+   {% if 'ticket.form.php' in ll_redir and 'id=' in ll_redir %}
+      {% set ll_after_id = ll_redir|split('id=')|last|split('&')|first %}
+      {% if ll_after_id matches '/^[0-9]+$/' %}
+         {% set ll_ticket_id = ll_after_id %}
+      {% endif %}
+   {% endif %}
+{% endif %}
+
+{% if ll_ticket_id is not empty %}
+   {% set ll_og_title = 'Chamado #' ~ ll_ticket_id ~ ' - ' ~ ll_brand %}
+   {% set ll_og_desc = 'Acesse o portal de suporte da L&L Solutions para visualizar e acompanhar este chamado.' %}
+{% else %}
+   {% set ll_og_title = ll_brand %}
+   {% set ll_og_desc = 'Portal de Suporte e Atendimento Técnico da L&L Solutions.' %}
+{% endif %}
+
+{% set ll_raw_title = title|default('') %}
+{% set ll_is_denied = (ll_raw_title in ['Acesso negado', 'Access denied', 'Autenticação', 'Authentication']) %}
+<!DOCTYPE html>
+<html lang="{{ lang ?? 'en' }}"
+    {% if session('glpiisrtl') %}dir="rtl"{% endif %}
+    {% if session('glpihighcontrast_css') %}data-high-contrast="1"{% endif %}
+    {% if theme is defined %}
+        data-glpi-theme="{{ theme.getKey() }}"
+        data-glpi-theme-dark="{{ theme.isDarkTheme() ? '1' : '0' }}"
+    {% endif %}
+    {% if glpi_request_id is defined %}data-glpi-request-id="{{ glpi_request_id }}"{% endif %}
+>
+<head>
+   <title>{% if ll_is_denied %}{{ ll_og_title }}{% elseif ll_raw_title is not empty %}{{ ll_raw_title }} - {{ ll_brand }}{% else %}{{ ll_brand }}{% endif %}</title>
+   <meta charset="utf-8" />
+   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+   <meta name="robots" content="noindex, nofollow" />
+   <meta name="description" content="{{ ll_og_desc }}" />
+
+   {# Open Graph & Social Preview (WhatsApp / Teams / Slack) #}
+   <meta property="og:site_name" content="{{ ll_brand }}" />
+   <meta property="og:type" content="website" />
+   <meta property="og:title" content="{{ ll_og_title }}" />
+   <meta property="og:description" content="{{ ll_og_desc }}" />
+   <meta property="og:image" content="{{ ll_og_image }}" />
+   <meta property="og:image:type" content="image/png" />
+   <meta property="og:image:width" content="500" />
+   <meta property="og:image:height" content="500" />
+   <meta property="og:image:alt" content="L&amp;L Solutions | Suporte" />
+   <meta name="twitter:card" content="summary" />
+   <meta name="twitter:title" content="{{ ll_og_title }}" />
+   <meta name="twitter:description" content="{{ ll_og_desc }}" />
+   <meta name="twitter:image" content="{{ ll_og_image }}" />
+
+   {% for header_tag in custom_header_tags|merge(get_plugins_header_tags(is_anonymous_page|default(false))) %}
+      <{{ header_tag.tag }} {% for key, value in header_tag.properties %}{{ key }}="{{ value }}" {% endfor %}/>
+   {% endfor %}
+
+   <meta property="glpi:csrf_token" content="{{ csrf_token(true) }}" />
+
+   {% for css_file in css_files|merge(get_plugins_css_files(is_anonymous_page|default(false))) %}
+      <link rel="stylesheet" type="text/css" href="{{ css_path(css_file.path, css_file.options ?? []) }}" />
+   {% endfor %}
+
+   {{ custom_css() }}
+   <link rel="stylesheet" type="text/css" href="{{ path('/css/ll-theme.css') }}?v=20260902-5" />
+   <link rel="stylesheet" type="text/css" href="{{ path('/css/ll-hightech.css') }}?v=20260902-5" />
+   <link rel="stylesheet" type="text/css" href="{{ path('/css/ll-sidebar.css') }}?v=20260902-5" />
+   <link rel="shortcut icon" type="image/png" href="{{ path('/pics/ll-solutions-blue.png') }}" />
+
+   {{ importmap() }}
+   {{ config_js() }}
+
+   {% for js_file in js_files %}
+      <script type="text/javascript" src="{{ js_path(js_file.path, js_file.options ?? []) }}"></script>
+   {% endfor %}
+
+   {% for js_file in js_modules %}
+      <script type="module" src="{{ js_path(js_file.path, js_file.options ?? []) }}"></script>
+   {% endfor %}
+
+   <script type="module" src="{{ path('/js/ll-hightech.js') }}?v=20260902-5"></script>
+   {{ locales_js() }}
+</head>
