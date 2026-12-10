@@ -36,7 +36,7 @@ LABEL \
   org.opencontainers.image.source="https://github.com/L-L-Solutions/glpi"
 
 RUN apt-get update \
-  && pecl install apcu \
+  && (for i in 1 2 3 4 5 6; do pecl install apcu && exit 0; echo "pecl apcu retry $i"; sleep 20; done; exit 1) \
   && docker-php-ext-enable apcu \
   && echo "apc.enable=1" >> /usr/local/etc/php/conf.d/docker-php-ext-apcu.ini \
   && apt-get install --assume-yes --no-install-recommends --quiet \
@@ -62,7 +62,7 @@ RUN apt-get update \
   && docker-php-ext-install -j$(nproc) ldap \
   && docker-php-ext-configure zip \
   && docker-php-ext-install -j$(nproc) zip \
-  && pecl install redis \
+  && (for i in 1 2 3 4 5 6; do pecl install redis && exit 0; echo "pecl redis retry $i"; sleep 20; done; exit 1) \
   && docker-php-ext-enable redis \
   && a2enmod rewrite \
   && rm -rf /var/lib/apt/lists/*
