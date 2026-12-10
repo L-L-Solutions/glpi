@@ -95,11 +95,14 @@ COPY --chown=www-data:www-data ./llsolutions/overrides/templates/ /var/www/glpi/
 # Optional build-time branding override (defaults to HML values in head.html.twig)
 ARG LL_BRAND=""
 ARG LL_PUBLIC_URL=""
-RUN if [ -n "${LL_BRAND}" ]; then \
-      sed -i "s#L&L Solutions | Suporte HML#${LL_BRAND}#g" /var/www/glpi/templates/layout/parts/head.html.twig; \
-    fi \
-  && if [ -n "${LL_PUBLIC_URL}" ]; then \
-      sed -i "s#https://suporte-hml.llsolutions.com.br#${LL_PUBLIC_URL}#g" /var/www/glpi/templates/layout/parts/head.html.twig; \
+RUN H=/var/www/glpi/templates/layout/parts/head.html.twig; \
+    if [ -n "${LL_BRAND}" ]; then \
+      B=$(printf '%s' "${LL_BRAND}" | sed 's/[&#\\]/\\&/g'); \
+      sed -i "s#L&L Solutions | Suporte HML#${B}#g" "$H"; \
+    fi; \
+    if [ -n "${LL_PUBLIC_URL}" ]; then \
+      U=$(printf '%s' "${LL_PUBLIC_URL}" | sed 's/[&#\\]/\\&/g'); \
+      sed -i "s#https://suporte-hml.llsolutions.com.br#${U}#g" "$H"; \
     fi
 
 RUN mkdir -p /var/glpi && chown www-data:www-data /var/glpi
