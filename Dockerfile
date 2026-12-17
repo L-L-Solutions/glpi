@@ -17,10 +17,10 @@ RUN apk update \
   && apk add --no-cache bash patch gettext perl nodejs npm git unzip curl \
   && MAKEFLAGS="-j1" install-php-extensions intl
 
-RUN echo "memory_limit = 384M" >> /usr/local/etc/php/conf.d/docker-php-memory.ini
+RUN echo "memory_limit = 768M" >> /usr/local/etc/php/conf.d/docker-php-memory.ini
 
 ENV NODE_OPTIONS="--max-old-space-size=768" \
-    COMPOSER_MEMORY_LIMIT="384M"
+    COMPOSER_MEMORY_LIMIT="768M"
 
 COPY --chown=www-data:www-data . /usr/src/glpi
 RUN rm -rf /usr/src/glpi/.git /usr/src/glpi/llsolutions /usr/src/glpi/Dockerfile /usr/src/glpi/.dockerignore /usr/src/glpi/docker-compose.yml
