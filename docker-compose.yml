@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:9.6
+    restart: unless-stopped
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: ${GLPI_DB_NAME}
+      MYSQL_USER: ${GLPI_DB_USER}
+      MYSQL_PASSWORD: ${GLPI_DB_PASSWORD}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  glpi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8081:80"
+    environment:
+      GLPI_DB_HOST: db
+      GLPI_DB_PORT: 3306
+      GLPI_DB_NAME: ${GLPI_DB_NAME}
+      GLPI_DB_USER: ${GLPI_DB_USER}
+      GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD}
+      GLPI_CRONTAB_ENABLED: "0"
+      GLPI_SKIP_AUTOUPDATE: "true"
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - glpi_data:/var/glpi
+
+volumes:
+  db_data:
+    external: true
+    name: glpi-hml_db_data
+  glpi_data:
+    external: true
+    name: glpi-hml_glpi_data
