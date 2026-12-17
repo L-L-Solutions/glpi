@@ -15,11 +15,14 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        LL_BRAND: "L&L Solutions | Suporte"
+        LL_PUBLIC_URL: "https://suporte-novo-deploy.llsolutions.com.br"
     restart: unless-stopped
     depends_on:
       - db
     ports:
-      - "8081:80"
+      - "8082:80"
     environment:
       GLPI_DB_HOST: db
       GLPI_DB_PORT: 3306
@@ -35,7 +38,7 @@ services:
 volumes:
   db_data:
     external: true
-    name: glpi-hml_db_data
+    name: glpi-prd-coolify_db_data
   glpi_data:
     external: true
-    name: glpi-hml_glpi_data
+    name: glpi-prd-coolify_glpi_data
