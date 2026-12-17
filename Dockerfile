@@ -19,7 +19,7 @@ RUN apk update \
 
 RUN echo "memory_limit = 768M" >> /usr/local/etc/php/conf.d/docker-php-memory.ini
 
-ENV NODE_OPTIONS="--max-old-space-size=768" \
+ENV NODE_OPTIONS="--max-old-space-size=1536" \
     COMPOSER_MEMORY_LIMIT="768M"
 
 COPY --chown=www-data:www-data . /usr/src/glpi
